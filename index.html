@@ -1014,7 +1014,12 @@ async function switchActiveShop(shopId){
 
 async function boot(){
  document.documentElement.dataset.t=localStorage.th||'';
- SLIST=await api('shops');
+ try{
+  SLIST=await api('shops');
+ }catch(e){
+  const fb=loadDb();
+  SLIST=fb.shops.map(s=>({id:s.id,name:s.name,ownerId:s.ownerId,rate:s.settings.rate,slots:s.settings.slots,workersCount:(s.workers||[]).length}));
+ }
  if(!SELECTED_SHOP_ID&&SLIST.length){SELECTED_SHOP_ID=Number(SLIST[0].id);localStorage.ww_shop_id=String(SELECTED_SHOP_ID)}
  const curShop=SLIST.find(s=>Number(s.id)===Number(SELECTED_SHOP_ID))||SLIST[0];
 
@@ -1327,7 +1332,17 @@ async function tg(id,a){await api('workers/'+id,'PUT',{active:a});go('workers')}
 async function addP(e){e.preventDefault();const amount=parseNum($('#pa').value);if(!$('#pw').value){$('#er').textContent="Ishchini tanlang";return}if(amount<1){$('#er').textContent="Summani kiriting";return}try{await api('payments','POST',{workerId:+$('#pw').value,amount,date:$('#pdt').value,note:$('#pn').value});go('pay')}catch(x){$('#er').textContent=x}}
 async function sv(e){e.preventDefault();try{await api('settings','PUT',{shopName:$('#sname').value,rate:+$('#sr').value,slots:+$('#ss').value});SLIST=await api('shops');if($('#sideShopInfo')){const cur=SLIST.find(x=>Number(x.id)===Number(SELECTED_SHOP_ID));if(cur)$('#sideShopInfo').textContent=`Sex: ${cur.name}`}renderShopPicker('#sideShopList',$('#sideShopSearch')?$('#sideShopSearch').value:'','switchActiveShop');alert('Saqlandi')}catch(x){$('#er').textContent=x}}
 function rp(k){const t=today();if(!k){RF=$('#rf').value;RT=$('#rt').value}else if(k==='d')RF=RT=t;else if(k==='w'){const d=new Date(t+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-6);RF=d.toISOString().slice(0,10);RT=t}else{RF=t.slice(0,8)+'01';RT=t}go('rep')}
-async function csv(){const r=await fetch(`/api/report.csv?from=${$('#rf').value}&to=${$('#rt').value}&shopId=${SELECTED_SHOP_ID}`,{headers:{Authorization:'Bearer '+T}}),a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download='hisobot.csv';a.click()}
+function csv(){
+ const rows=[['Ishchi','Kunlar','Hisoblangan','Berilgan','Qoldiq'],...(RS||[]).map(x=>[x.name,x.days,x.earned,x.paid,x.balance])];
+ const bom='\uFEFF';
+ const content=bom+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\n');
+ const blob=new Blob([content],{type:'text/csv;charset=utf-8;'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download=`hisobot_${$('#rf').value||'all'}_${$('#rt').value||'all'}.csv`;
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
 async function dw(id){const x=WL.find(w=>w.id===id);const c=await verifyIdentity(`<b>${esc(formatFullName(x)||id)}</b> ushbu sexdan o'chiriladi. Davom etish uchun shaxsingizni tasdiqlang.`,"Tasdiqlash va o'chirish");if(!c)return;try{await api('workers/'+id,'DELETE',c);go('workers')}catch(e){alert(e)}}
 async function clr(){const c=await verifyIdentity("Barcha ishlab chiqarish yozuvlari, hisoblangan ish haqi va to'lovlar tarixi o'chadi. Bu amalni qaytarib bo'lmaydi. Davom etish uchun shaxsingizni tasdiqlang.","Tasdiqlash va tozalash");if(!c)return;try{await api('reports','DELETE',c);go('rep')}catch(e){alert(e)}}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
