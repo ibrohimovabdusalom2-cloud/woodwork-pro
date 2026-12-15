@@ -1,0 +1,31 @@
+# 🪵 WOODWORK PRO
+
+Yog'och yashik korxonasi uchun ishlab chiqarish va ish haqi (palka) boshqaruv veb-ilovasi.
+Rollar: **Tadbirkor**, **Admin**, **Ishchi** (doimiy va yonlanma).
+
+## Imkoniyatlar
+- Kunlik palka kiritish, ishchilarga teng bo'lib hisoblash
+- Yonlanma ishchilar: kunlik haqi har kuni ishlab chiqarishda belgilanadi; tadbirkor puli (so'm) sozlamalarda, qolgani ishlagan doimiy ishchilarga teng bo'linadi
+- To'lovlar (avans / ish haqi), qoldiq va qarz hisobi
+- Hisobotlar (davr bo'yicha), CSV (Excel) eksport, PDF chop etish
+- Ko'p sexli boshqaruv, admin huquqlari, audit jurnali
+- Ishchi o'z login-paroli bilan kirib ishlagan kunlari va haqini ko'radi (yonlanma ishchi ham)
+- Qorong'i rejim, telefonga o'rnatish (PWA)
+
+## GitHub Pages orqali joylash
+1. Barcha fayllarni repozitoriya ildiziga yuklang (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `.nojekyll`).
+2. **Settings → Pages → Build and deployment**: Source = *Deploy from a branch*, Branch = `main`, papka `/ (root)`.
+3. Bir necha daqiqadan so'ng sayt `https://<login>.github.io/<repo>/` manzilida ochiladi.
+
+## Muhim eslatmalar
+- **Ma'lumotlar serverda emas, har bir brauzerning `localStorage` xotirasida saqlanadi.** Boshqa qurilmada ochilsa ma'lumotlar ko'rinmaydi, brauzer ma'lumotlari tozalansa o'chib ketadi. Bir nechta qurilma/xodim bir xil ma'lumot bilan ishlashi kerak bo'lsa, backend (server) kerak; manzilini `index.html` ichidagi `API_BASE` ga yozing.
+- Parollar brauzerda ochiq matn ko'rinishida saqlanadi. Haqiqiy maxfiy ma'lumot uchun serverli variantdan foydalaning.
+- **Birinchi kirish:** Tadbirkor `admin` / `admin`. Kirgach darhol **Adminlar** bo'limida parolni o'zgartiring. Demo "Sex Admini" hisobi (`sysadmin` / `sysadmin`) ham bor — uni o'zgartiring yoki o'chiring.
+- Demo ma'lumotlar (namunaviy sexlar va ishchilar) birinchi ochilishda avtomatik yaratiladi.
+
+## Fayllar
+| Fayl | Vazifasi |
+|---|---|
+| `index.html` | Butun ilova (HTML, CSS, JS) |
+| `manifest.json`, `sw.js`, `icon-*.png` | Telefonga o'rnatish va oflayn ishlash |
+| `.nojekyll` | GitHub Pages uchun |
